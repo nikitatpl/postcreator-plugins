@@ -17,7 +17,7 @@ description: Направляй явные запросы Postcreator на ме�
 | Генерация или правка отдельного клипа | [Видео](../postcreator-video/SKILL.md) |
 | Граф Canvas, аудио, синхронизация губ, 3D, улучшение или рецепт приложения | [Canvas](../postcreator-canvas/SKILL.md) |
 | Лист ракурсов или постоянный персонаж | [Персонажи](../postcreator-character/SKILL.md) |
-| Таймлайн и готовый видеорендер | [Монтаж](../postcreator-montage/SKILL.md) |
+| Таймлайн, замена шотов, комментарии к шотам и готовый видеорендер | [Монтаж](../postcreator-montage/SKILL.md) |
 | Несколько связанных материалов или рекламных вариантов | [Серия креативов](../postcreator-campaign/SKILL.md) |
 | Именованный рецепт или галерея товаров/эффектов/движений | [Рецепты](../postcreator-presets/SKILL.md) |
 | UGC с товаром и закадровой речью, без говорящего ведущего | [Товарное UGC-видео](../postcreator-ugc-product-video/SKILL.md) |

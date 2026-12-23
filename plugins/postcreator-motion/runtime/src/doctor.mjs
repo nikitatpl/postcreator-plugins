@@ -10,6 +10,7 @@ import { mkdir, readdir, stat } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
+import { missingMontageFilters } from './montage.mjs'
 import { firstJson, hyperframesArgs, npx, run, which, whisperBinDir } from './tools.mjs'
 
 const MODEL_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin'
@@ -98,6 +99,13 @@ export async function doctor({ hyperframes = true } = {}) {
   for (const name of ['ffmpeg', 'ffprobe']) {
     const file = process.env[`PC_MOTION_${name.toUpperCase()}`] ?? (await which(name))
     checks.push({ name, ok: Boolean(file), required: true, detail: file ? `${await version(file)} (${file})` : 'не найден' })
+    if (name === 'ffmpeg' && file) {
+      const missing = await missingMontageFilters(file)
+      checks.push({
+        name: 'ffmpeg-montage', ok: missing.length === 0, required: false, recipes: ['montage'],
+        detail: missing.length ? `в этой сборке FFmpeg нет ${missing.join(', ')} — рендер монтажа из Postcreator не заработает, нужна полная сборка` : 'фильтры для рендера монтажа есть',
+      })
+    }
   }
 
   const whisper = await findWhisperCli()

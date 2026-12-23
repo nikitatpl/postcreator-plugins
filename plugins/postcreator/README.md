@@ -26,7 +26,7 @@
 ```sh
 npm run plugin:desktop -- --stage
 npm run plugin:test
-npm run plugin:suite -- --output ./artifacts/postcreator-suite-1.3.1.zip
+npm run plugin:suite -- --output ./artifacts/postcreator-suite-1.4.0.zip
 ```
 
 Упаковщик использует явный список файлов, проверяет ссылки/пути, согласованность локальной среды и распространённые формы секретов. Одинаковые исходные байты дают одинаковый ZIP. `.env`, зависимости, журналы, доказательные медиа и веса моделей в пакет не попадают.

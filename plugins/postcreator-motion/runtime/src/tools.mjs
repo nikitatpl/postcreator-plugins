@@ -108,7 +108,7 @@ export function launch(command, args, { platform = process.platform, exists = ex
  * Run a program and collect its output. Resolves with the exit code; a
  * program that cannot start rejects with tool_missing.
  */
-export function run(command, args, { cwd, input, timeoutMs = 30 * 60_000, env, onStderr, binary = false } = {}) {
+export function run(command, args, { cwd, input, timeoutMs = 30 * 60_000, env, onStderr, onStdout, binary = false, signal } = {}) {
   return new Promise((resolve, reject) => {
     let child
     try {
@@ -119,6 +119,7 @@ export function run(command, args, { cwd, input, timeoutMs = 30 * 60_000, env, o
         stdio: ['pipe', 'pipe', 'pipe'],
         shell: start.shell,
         windowsHide: true,
+        ...(signal ? { signal, killSignal: 'SIGKILL' } : {}),
       })
     } catch (error) {
       reject(new MotionError('tool_missing', `Не удалось запустить ${command}: ${error.message}`))
@@ -127,7 +128,7 @@ export function run(command, args, { cwd, input, timeoutMs = 30 * 60_000, env, o
     const out = []
     let err = ''
     const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs)
-    child.stdout.on('data', chunk => out.push(chunk))
+    child.stdout.on('data', chunk => (onStdout ? onStdout(chunk.toString()) : out.push(chunk)))
     child.stderr.on('data', chunk => {
       const text = chunk.toString()
       err = (err + text).slice(-64_000)

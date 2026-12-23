@@ -16,6 +16,7 @@ import { buildInserts, cutSegment, describeCaptions, describeTemplates, scaffold
 import { ledgerCommand } from './ledger.mjs'
 import { initProject, readJson, readProject, writeJson } from './project.mjs'
 import { buildBoard, planBoard } from './board.mjs'
+import { montageFrames, renderMontage } from './montage.mjs'
 import { buildRemix, planRemix, remixNeeds } from './remix.mjs'
 import { renderProject } from './render.mjs'
 import { lookFootage, reviewProject, snapshotProject } from './review.mjs'
@@ -57,10 +58,15 @@ const USAGE = `pc-motion — локальный монтаж: перебивки
   review --project <папка> [--video файл] [--against reference]
   ledger <list|cap|check|find|add|done|failed> --project <папка> ...
   fetch <https-ссылка> --project <папка> [--name имя] [--as clip|image|music]
+  montage render "<ссылка>" [--output файл.mp4] [--fast]
+                                                монтаж из Postcreator → MP4 на этом компьютере; ссылку даёт
+                                                prepare_montage_render; --fast — аппаратный кодировщик (только macOS)
+  montage frames "<ссылка>" [--at 1.5,4] [--cuts] [--out папка]
+                                                кадры того же монтажа без рендера: по одному на шот, склейки или свои секунды
   sfx --project <папка>                         пересоздать набор звуков`
 
 /** Flags that never take a value, so `--yes file` keeps `file` as an argument. */
-const BOOLEAN_FLAGS = new Set(['yes', 'fix', 'skip-hyperframes', 'reference'])
+const BOOLEAN_FLAGS = new Set(['yes', 'fix', 'skip-hyperframes', 'reference', 'fast', 'cuts'])
 
 export function parseArgs(argv) {
   const positional = []
@@ -181,6 +187,16 @@ export async function main(argv = process.argv.slice(2)) {
     case 'sfx': {
       const { paths } = await readProject(project())
       return { sfx: await writeSfxPack(paths.sfx) }
+    }
+    case 'montage': {
+      const [action, link] = positional
+      if (action !== 'render' && action !== 'frames') throw new MotionError('command_unknown', 'Есть montage render и montage frames.', 'pc-motion help')
+      if (!link) throw new MotionError('argument_missing', 'Укажите ссылку, которую вернул prepare_montage_render.')
+      for (const key of ['output', 'out', 'at']) if (flags[key] !== undefined) need(flags, key)
+      if (action === 'render') return renderMontage(link, { output: flags.output, fast: Boolean(flags.fast) })
+      const at = flags.at === undefined ? undefined : flags.at.split(',').map(Number)
+      if (at?.some(time => !Number.isFinite(time) || time < 0)) throw new MotionError('argument_invalid', '--at — секунды через запятую.')
+      return montageFrames(link, { out: flags.out, at, cuts: Boolean(flags.cuts) })
     }
     default:
       throw new MotionError('command_unknown', `Нет команды «${command}».`, 'pc-motion help')
